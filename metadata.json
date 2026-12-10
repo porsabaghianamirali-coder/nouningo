@@ -1,0 +1,6 @@
+{
+  "name": "Nouningo",
+  "description": "اپلیکیشن جامع یادگیری زبان انگلیسی با آموزش چهار مهارت، دیکشنری آنلاین و آفلاین، معرفی کتاب‌های برتر، پنل کاربری ابری و انجمن گفتگو.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

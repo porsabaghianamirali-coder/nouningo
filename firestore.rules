@@ -1,0 +1,193 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny all reads and writes
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable hardened security helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidLevel(level) {
+      return level is string && level in ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+    }
+
+    function isValidRoom(roomId) {
+      return roomId is string && roomId in ['study', 'free'];
+    }
+
+    function isValidStringList(listVal, maxLen) {
+      return listVal is list &&
+             listVal.size() <= maxLen &&
+             (listVal.size() == 0 || listVal[0] is string);
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             isValidId(data.userId) &&
+             data.displayName is string &&
+             data.displayName.size() >= 1 &&
+             data.displayName.size() <= 60 &&
+             (!('contactEmail' in data) || (data.contactEmail is string && data.contactEmail.size() <= 120)) &&
+             (!('contactPhone' in data) || (data.contactPhone is string && data.contactPhone.size() <= 30)) &&
+             isValidLevel(data.englishLevel) &&
+             (!('learningGoal' in data) || (data.learningGoal is string && data.learningGoal.size() <= 200)) &&
+             (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 500)) &&
+             isValidStringList(data.completedLessonIds, 100) &&
+             isValidStringList(data.savedBookIds, 100) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidSavedWord(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             isValidId(data.userId) &&
+             data.word is string &&
+             data.word.size() >= 1 &&
+             data.word.size() <= 80 &&
+             (!('phonetic' in data) || (data.phonetic is string && data.phonetic.size() <= 80)) &&
+             data.persianMeaning is string &&
+             data.persianMeaning.size() >= 1 &&
+             data.persianMeaning.size() <= 300 &&
+             (!('englishDefinition' in data) || (data.englishDefinition is string && data.englishDefinition.size() <= 500)) &&
+             data.partOfSpeech is string &&
+             data.partOfSpeech.size() >= 1 &&
+             data.partOfSpeech.size() <= 40 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time;
+    }
+
+    function isValidChatMessage(data, roomId) {
+      return data.senderUid is string &&
+             data.senderUid == request.auth.uid &&
+             isValidId(data.senderUid) &&
+             data.senderName is string &&
+             data.senderName.size() >= 1 &&
+             data.senderName.size() <= 60 &&
+             isValidLevel(data.senderLevel) &&
+             data.room is string &&
+             data.room == roomId &&
+             isValidRoom(data.room) &&
+             (!('topicTag' in data) || (data.topicTag is string && data.topicTag.size() <= 40)) &&
+             data.text is string &&
+             data.text.size() >= 1 &&
+             data.text.size() <= 600 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time;
+    }
+
+    // 1. Private User Profile & Progress (Strict PII Isolation: owner-only get/write, no list)
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'englishLevel',
+                         'completedLessonIds', 'savedBookIds', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'contactEmail', 'contactPhone',
+                         'englishLevel', 'learningGoal', 'photoUrl',
+                         'completedLessonIds', 'savedBookIds', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         // Action: Edit profile metadata
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'displayName', 'contactEmail', 'contactPhone',
+                           'englishLevel', 'learningGoal', 'photoUrl', 'updatedAt'
+                         ]) ||
+                         // Action: Record completed lesson
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'completedLessonIds', 'updatedAt'
+                         ]) ||
+                         // Action: Toggle saved books reading list
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'savedBookIds', 'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // 2. Private Saved Dictionary Words subcollection
+      match /saved_words/{wordId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(wordId);
+        allow list: if isOwner(userId) && isValidId(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(wordId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'word', 'persianMeaning', 'partOfSpeech', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'word', 'phonetic', 'persianMeaning',
+                           'englishDefinition', 'partOfSpeech', 'createdAt'
+                         ]) &&
+                         isValidSavedWord(incoming(), userId);
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(wordId);
+      }
+    }
+
+    // 3. Community Chat Rooms ('study' and 'free') — No PII stored in messages
+    match /chat_rooms/{roomId}/messages/{messageId} {
+      allow get: if isSignedIn() && isValidRoom(roomId) && isValidId(messageId);
+      allow list: if isSignedIn() && isValidRoom(roomId);
+
+      allow create: if isSignedIn() &&
+                       isValidRoom(roomId) &&
+                       isValidId(messageId) &&
+                       incoming().keys().hasAll([
+                         'senderUid', 'senderName', 'senderLevel', 'room', 'text', 'createdAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'senderUid', 'senderName', 'senderLevel', 'room',
+                         'topicTag', 'text', 'createdAt'
+                       ]) &&
+                       isValidChatMessage(incoming(), roomId);
+
+      allow update: if false;
+      allow delete: if isSignedIn() &&
+                       isValidRoom(roomId) &&
+                       isValidId(messageId) &&
+                       existing().senderUid == request.auth.uid;
+    }
+  }
+}

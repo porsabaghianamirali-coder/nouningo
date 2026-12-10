@@ -1,0 +1,172 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private learner profile, optional contact details, completed lessons, and saved books.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID matching the document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Learner display name shown in the user panel and community chat."
+        },
+        "contactEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "Optional private contact email stored in the user's own profile."
+        },
+        "contactPhone": {
+          "type": "string",
+          "description": "Optional private contact phone number stored in the user's own profile."
+        },
+        "englishLevel": {
+          "type": "string",
+          "enum": ["A1", "A2", "B1", "B2", "C1", "C2"],
+          "description": "Self-selected CEFR English level."
+        },
+        "learningGoal": {
+          "type": "string",
+          "description": "Optional personal English learning goal."
+        },
+        "photoUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "Optional avatar URL from Google Sign-In."
+        },
+        "completedLessonIds": {
+          "type": "array",
+          "description": "Bounded list of completed lesson identifiers across the 4 skills."
+        },
+        "savedBookIds": {
+          "type": "array",
+          "description": "Bounded list of saved famous English book identifiers."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation and updates."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "englishLevel",
+        "completedLessonIds",
+        "savedBookIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedWord": {
+      "title": "SavedWord",
+      "description": "Private dictionary bookmark saved by an authenticated learner.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase UID."
+        },
+        "word": {
+          "type": "string",
+          "description": "English headword."
+        },
+        "phonetic": {
+          "type": "string",
+          "description": "Optional IPA phonetic transcription."
+        },
+        "persianMeaning": {
+          "type": "string",
+          "description": "Persian translation or concise explanation."
+        },
+        "englishDefinition": {
+          "type": "string",
+          "description": "Optional English definition from the dictionary."
+        },
+        "partOfSpeech": {
+          "type": "string",
+          "description": "Part of speech label (noun, verb, adjective, etc.)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "word",
+        "persianMeaning",
+        "partOfSpeech",
+        "createdAt"
+      ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Community chat message in either the Study Q&A or Free Chat room.",
+      "type": "object",
+      "properties": {
+        "senderUid": {
+          "type": "string",
+          "description": "Firebase UID of the message author."
+        },
+        "senderName": {
+          "type": "string",
+          "description": "Public display name of the sender (no PII)."
+        },
+        "senderLevel": {
+          "type": "string",
+          "enum": ["A1", "A2", "B1", "B2", "C1", "C2"],
+          "description": "Sender CEFR English level badge."
+        },
+        "room": {
+          "type": "string",
+          "enum": ["study", "free"],
+          "description": "Community room identifier matching the parent roomId."
+        },
+        "topicTag": {
+          "type": "string",
+          "description": "Optional study topic tag (e.g., گرامر, واژگان, تلفظ, آیلتس)."
+        },
+        "text": {
+          "type": "string",
+          "description": "Validated, profanity-filtered message body."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "senderUid",
+        "senderName",
+        "senderLevel",
+        "room",
+        "text",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private learner profile, PII contact fields, lesson progress, and saved book IDs."
+    },
+    "/users/{userId}/saved_words/{wordId}": {
+      "schema": { "$ref": "#/entities/SavedWord" },
+      "description": "Private bookmarked dictionary entries owned by the user."
+    },
+    "/chat_rooms/{roomId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Live community chat messages scoped to the 'study' or 'free' chat rooms."
+    }
+  }
+}
