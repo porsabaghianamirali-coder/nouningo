@@ -28,6 +28,7 @@ import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.Forum
 import androidx.compose.material.icons.rounded.Login
 import androidx.compose.material.icons.rounded.MenuBook
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material3.Button
@@ -36,6 +37,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -70,6 +72,7 @@ fun AuthScreen(
 
     var isCheckingAutoSignIn by remember { mutableStateOf(true) }
     var isSigningIn by remember { mutableStateOf(false) }
+    var isGuestSigningIn by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
@@ -263,6 +266,50 @@ fun AuthScreen(
                                 Spacer(modifier = Modifier.width(10.dp))
                                 Text(
                                     text = "ورود سریع با حساب گوگل",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+
+                        OutlinedButton(
+                            onClick = {
+                                errorMessage = null
+                                isGuestSigningIn = true
+                                onGuestSignInClicked(
+                                    onAuthSuccess = {
+                                        isGuestSigningIn = false
+                                        onAuthSuccess()
+                                    },
+                                    onAuthError = { msg ->
+                                        isGuestSigningIn = false
+                                        errorMessage = msg
+                                    }
+                                )
+                            },
+                            enabled = !isSigningIn && !isGuestSigningIn && !isCheckingAutoSignIn,
+                            shape = RoundedCornerShape(18.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(54.dp)
+                                .testTag("guest_sign_in_button")
+                        ) {
+                            if (isGuestSigningIn) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(20.dp),
+                                    strokeWidth = 2.dp
+                                )
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Text("در حال ورود به‌عنوان مهمان...")
+                            } else {
+                                Icon(
+                                    imageVector = Icons.Rounded.Person,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(21.dp)
+                                )
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Text(
+                                    text = "ورود به‌عنوان مهمان",
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold
                                 )
