@@ -277,6 +277,7 @@ fun AuthScreen(
                                 errorMessage = null
                                 isGuestSigningIn = true
                                 onGuestSignInClicked(
+                                    scope = scope,
                                     onAuthSuccess = {
                                         isGuestSigningIn = false
                                         onAuthSuccess()
