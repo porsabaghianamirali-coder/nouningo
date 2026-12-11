@@ -129,6 +129,25 @@ fun onGoogleSignInClicked(
     }
 }
 
+// Sign in anonymously with Firebase so features requiring an authenticated UID can work.
+fun onGuestSignInClicked(
+    onAuthSuccess: () -> Unit,
+    onAuthError: (String) -> Unit
+) {
+    kotlinx.coroutines.MainScope().launch {
+        try {
+            Firebase.auth.signInAnonymously().await()
+            onAuthSuccess()
+        } catch (e: Exception) {
+            Log.e("Auth", "Anonymous sign-in failed", e)
+            onAuthError(
+                e.localizedMessage
+                    ?: "ورود مهمان ناموفق بود. لطفاً ورود ناشناس را در Firebase فعال کنید."
+            )
+        }
+    }
+}
+
 // 3. Safe Sign-Out inside NonCancellable to avoid listener/teardown race conditions
 fun signOutUser(
     credentialManager: CredentialManager,
