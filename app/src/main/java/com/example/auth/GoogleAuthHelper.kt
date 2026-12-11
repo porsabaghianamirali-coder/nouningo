@@ -131,10 +131,11 @@ fun onGoogleSignInClicked(
 
 // Sign in anonymously with Firebase so features requiring an authenticated UID can work.
 fun onGuestSignInClicked(
+    scope: CoroutineScope,
     onAuthSuccess: () -> Unit,
     onAuthError: (String) -> Unit
 ) {
-    kotlinx.coroutines.MainScope().launch {
+    scope.launch {
         try {
             Firebase.auth.signInAnonymously().await()
             onAuthSuccess()
