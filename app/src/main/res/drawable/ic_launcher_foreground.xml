@@ -3,6 +3,6 @@
     <item
         android:width="66dp"
         android:height="66dp"
-        android:drawable="@drawable/nouningo_logo_mark"
+        android:drawable="@drawable/nouningo_logo_mark_centered"
         android:gravity="center" />
 </layer-list>
