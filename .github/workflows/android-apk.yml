@@ -29,16 +29,26 @@ jobs:
           packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
           accept-android-sdk-licenses: true
 
-      - name: Create temporary debug keystore
+      - name: Restore stable debug keystore
+        uses: actions/cache@v4
+        with:
+          path: debug.keystore
+          key: nouningo-debug-keystore-v1
+
+      - name: Create debug keystore if missing and print certificate fingerprint
         run: |
-          # app/build.gradle.kts expects this exact repository-root path.
-          keytool -genkeypair -v \
-            -keystore "$GITHUB_WORKSPACE/debug.keystore" \
-            -storepass android \
-            -alias androiddebugkey \
-            -keypass android \
-            -dname "CN=Android Debug,O=Android,C=US" \
-            -keyalg RSA -keysize 2048 -validity 10000
+          # Keep this key stable across builds so Firebase Google Sign-In trusts the APK.
+          if [ ! -f "$GITHUB_WORKSPACE/debug.keystore" ]; then
+            keytool -genkeypair -v \
+              -keystore "$GITHUB_WORKSPACE/debug.keystore" \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -dname "CN=Nouningo Debug,O=Android,C=US" \
+              -keyalg RSA -keysize 2048 -validity 10000
+          fi
+          keytool -list -v -keystore "$GITHUB_WORKSPACE/debug.keystore" \
+            -storepass android -alias androiddebugkey | grep -E 'SHA1:|SHA256:'
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
