@@ -212,6 +212,37 @@ fun UserPanelScreen(
                 }
             }
 
+            item {
+                val completionPercent = if (CurriculumData.allLessons.isNotEmpty()) {
+                    (completedIds.size * 100 / CurriculumData.allLessons.size)
+                } else 0
+                Surface(
+                    shape = RoundedCornerShape(22.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.48f),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(18.dp),
+                        verticalArrangement = Arrangement.spacedBy(9.dp)
+                    ) {
+                        Text("مسیر پیشرفت تو", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold)
+                        Text(
+                            text = if (completionPercent >= 100) "همه درس‌ها را کامل کردی؛ فوق‌العاده‌ای!" else "هر درس یک قدم نزدیک‌تر به تسلط بر انگلیسی است.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        LinearProgressIndicator(
+                            progress = { completionPercent / 100f },
+                            modifier = Modifier.fillMaxWidth().height(9.dp).clip(CircleShape),
+                            color = MaterialTheme.colorScheme.primary,
+                            trackColor = MaterialTheme.colorScheme.surface
+                        )
+                        Text("$completionPercent٪ از مسیر آموزشی تکمیل شده", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                    }
+                }
+            }
+
             // Error notice if Firestore profile errored
             if (profileState is UiState.Error) {
                 item {
