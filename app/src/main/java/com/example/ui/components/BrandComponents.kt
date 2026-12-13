@@ -331,7 +331,7 @@ fun FloatingFeatureCard(
             shape = RoundedCornerShape(24.dp),
             color = MaterialTheme.colorScheme.surface,
             border = BorderStroke(
-                width = if (isElevated) 1.6.dp else 1.dp,
+                width = if (isElevated) 2.dp else 1.4.dp,
                 color = if (isElevated) accentColor.copy(alpha = 0.7f) else MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)
             )
         ) {
@@ -341,7 +341,7 @@ fun FloatingFeatureCard(
                     .background(
                         Brush.verticalGradient(
                             colors = listOf(
-                                accentColor.copy(alpha = if (isElevated) 0.14f else 0.08f),
+                                accentColor.copy(alpha = if (isElevated) 0.26f else 0.17f),
                                 Color.Transparent
                             )
                         )
@@ -358,7 +358,7 @@ fun FloatingFeatureCard(
                         modifier = Modifier
                             .size(48.dp)
                             .clip(RoundedCornerShape(15.dp))
-                            .background(accentColor.copy(alpha = 0.16f)),
+                            .background(accentColor.copy(alpha = 0.25f)),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
@@ -370,7 +370,7 @@ fun FloatingFeatureCard(
                     }
                     Surface(
                         shape = RoundedCornerShape(50),
-                        color = accentColor.copy(alpha = 0.14f)
+                        color = accentColor.copy(alpha = 0.22f)
                     ) {
                         Text(
                             text = badgeFa,
