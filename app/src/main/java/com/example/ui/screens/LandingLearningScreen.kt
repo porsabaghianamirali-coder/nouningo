@@ -390,6 +390,33 @@ private fun WelcomeHeroBanner(
                 }
             }
 
+            Surface(
+                shape = RoundedCornerShape(18.dp),
+                color = primary.copy(alpha = 0.09f),
+                border = BorderStroke(1.dp, primary.copy(alpha = 0.18f))
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Box(
+                        modifier = Modifier.size(38.dp).clip(CircleShape).background(primary.copy(alpha = 0.14f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(Icons.Rounded.School, contentDescription = null, tint = primary, modifier = Modifier.size(21.dp))
+                    }
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text("ماموریت امروزت", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.ExtraBold, color = primary)
+                        Text(
+                            text = if (completedCount == 0) "با یک درس کوتاه شروع کن؛ قدم اول مهمه!" else "ادامه بده؛ هر درس تو را به هدفت نزدیک‌تر می‌کند.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+
             Text(
                 text = "یادگیری انگلیسی، ساده، علمی و با انگیزه هر روزه",
                 style = MaterialTheme.typography.headlineSmall,
