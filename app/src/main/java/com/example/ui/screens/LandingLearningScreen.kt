@@ -1,7 +1,5 @@
 package com.example.ui.screens
 
-import androidx.compose.animation.animateFloatAsState
-import androidx.compose.animation.core.tween
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -332,7 +330,7 @@ private fun WelcomeHeroBanner(
     onStartFirstLesson: () -> Unit
 ) {
     val targetProgress = if (totalLessons > 0) completedCount.toFloat() / totalLessons else 0f
-    val progress by animateFloatAsState(targetValue = targetProgress, animationSpec = tween(900), label = "learningProgress")
+    val progress = targetProgress
     val primary = MaterialTheme.colorScheme.primary
     val secondary = MaterialTheme.colorScheme.secondary
 
