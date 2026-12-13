@@ -80,9 +80,10 @@ fun LandingLearningScreen(
     modifier: Modifier = Modifier
 ) {
     var selectedSkill by rememberSaveable { mutableStateOf(SkillType.VOCABULARY) }
+    var selectedLevel by rememberSaveable { mutableStateOf("A1") }
     val completedIds = profile?.completedLessonIds?.toSet() ?: emptySet()
     val totalLessons = CurriculumData.allLessons.size
-    val skillLessons = CurriculumData.lessonsForSkill(selectedSkill)
+    val skillLessons = CurriculumData.lessonsForSkill(selectedSkill).filter { it.level == selectedLevel }
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val isWide = maxWidth >= 640.dp
@@ -298,6 +299,40 @@ fun LandingLearningScreen(
                             )
                         }
                     }
+                }
+            }
+
+            // CEFR level selector
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = "انتخاب سطح زبان (۹۰ درس تخصصی)",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.ExtraBold
+                    )
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(CurriculumData.levels) { level ->
+                            val selected = selectedLevel == level
+                            Surface(
+                                onClick = { selectedLevel = level },
+                                shape = RoundedCornerShape(14.dp),
+                                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f))
+                            ) {
+                                Text(
+                                    text = "$level • ${CurriculumData.lessonsForLevel(level).size}",
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                        }
+                    }
+                    Text(
+                        text = "هر سطح شامل ۱۵ درس است؛ هر درس پنج بخش دیکته، لغت، گرامر، لیسنینگ و اسپیکینگ دارد.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
 
