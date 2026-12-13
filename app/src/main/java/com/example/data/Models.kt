@@ -86,6 +86,13 @@ data class LessonQuiz(
     val correctIndex: Int
 )
 
+data class LessonSection(
+    val titleFa: String,
+    val titleEn: String,
+    val explanationFa: String,
+    val practiceText: String
+)
+
 data class Lesson(
     val id: String,
     val skill: SkillType,
@@ -97,7 +104,8 @@ data class Lesson(
     val introFa: String,
     val audioTranscript: String? = null,
     val items: List<LessonItem>,
-    val quiz: LessonQuiz
+    val quiz: LessonQuiz,
+    val sections: List<LessonSection> = emptyList()
 )
 
 data class DictionaryEntry(
