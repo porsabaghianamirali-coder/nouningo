@@ -373,6 +373,57 @@ fun LessonDetailScreen(
                 )
             }
 
+            // Integrated five-part lesson curriculum
+            lesson.sections.forEachIndexed { sectionIndex, section ->
+                item {
+                    Surface(
+                        shape = RoundedCornerShape(22.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(1.dp, accent.copy(alpha = 0.30f)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(18.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Text(
+                                text = "${sectionIndex + 1}. ${section.titleFa} • ${section.titleEn}",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.ExtraBold,
+                                color = accent
+                            )
+                            Text(
+                                text = section.explanationFa,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                                Text(
+                                    text = section.practiceText,
+                                    fontFamily = PlusJakartaFontFamily,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                            if (section.titleEn == "Listening" || section.titleEn == "Dictation") {
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    FilledTonalButton(onClick = { audioManager.speak(section.practiceText, slow = false) }) {
+                                        Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = null)
+                                        Spacer(Modifier.width(6.dp))
+                                        Text("پخش متن")
+                                    }
+                                    OutlinedButton(onClick = { audioManager.speak(section.practiceText, slow = true) }) {
+                                        Icon(Icons.Rounded.SlowMotionVideo, contentDescription = null)
+                                        Spacer(Modifier.width(6.dp))
+                                        Text("پخش آهسته")
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             // Mini Interactive Quiz
             item {
                 val quiz = lesson.quiz
