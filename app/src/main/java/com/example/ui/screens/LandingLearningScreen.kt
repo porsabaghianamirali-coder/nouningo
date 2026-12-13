@@ -328,7 +328,8 @@ private fun WelcomeHeroBanner(
     savedWordsCount: Int,
     onStartFirstLesson: () -> Unit
 ) {
-    val progress = if (totalLessons > 0) completedCount.toFloat() / totalLessons else 0f
+    val targetProgress = if (totalLessons > 0) completedCount.toFloat() / totalLessons else 0f
+    val progress by animateFloatAsState(targetValue = targetProgress, animationSpec = tween(900), label = "learningProgress")
     val primary = MaterialTheme.colorScheme.primary
     val secondary = MaterialTheme.colorScheme.secondary
 
