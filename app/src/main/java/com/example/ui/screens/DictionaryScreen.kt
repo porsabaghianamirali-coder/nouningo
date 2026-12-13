@@ -108,6 +108,26 @@ fun DictionaryScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
+                    Text(
+                        text = "برای شروع یکی از واژه‌های پیشنهادی را امتحان کن:",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf("serendipity", "resilient", "curious").forEach { sample ->
+                            FilterChip(
+                                selected = dictState.query.equals(sample, ignoreCase = true),
+                                onClick = {
+                                    showSavedOnly = false
+                                    onQueryChange(sample)
+                                    onImmediateSearch()
+                                },
+                                label = { Text(sample, fontFamily = PlusJakartaFontFamily) }
+                            )
+                        }
+                    }
+
                     OutlinedTextField(
                         value = dictState.query,
                         onValueChange = {
