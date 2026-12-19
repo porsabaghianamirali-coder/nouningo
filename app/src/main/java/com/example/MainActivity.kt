@@ -20,11 +20,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoStories
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.rounded.AutoStories
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Forum
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.MenuBook
@@ -73,6 +75,7 @@ import com.example.data.SpeechAudioManager
 import com.example.data.ThemePreferences
 import com.example.data.UiState
 import com.example.ui.components.NouningoTopHeader
+import com.example.ui.screens.AiTutorScreen
 import com.example.ui.screens.BooksScreen
 import com.example.ui.screens.CommunityChatScreen
 import com.example.ui.screens.DictionaryScreen
@@ -84,11 +87,18 @@ import com.example.viewmodel.NouningoViewModel
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
+import com.google.firebase.appcheck.FirebaseAppCheck
+import com.google.firebase.appcheck.debug.DebugAppCheckProviderFactory
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (BuildConfig.DEBUG) {
+            FirebaseAppCheck.getInstance().installAppCheckProviderFactory(
+                DebugAppCheckProviderFactory.getInstance()
+            )
+        }
         enableEdgeToEdge()
 
         setContent {
@@ -139,7 +149,8 @@ private val nouningoTabs = listOf(
     NavDestination(1, "دیکشنری", Icons.Rounded.MenuBook, Icons.Outlined.MenuBook, "nav_tab_dictionary"),
     NavDestination(2, "کتاب‌ها", Icons.Rounded.AutoStories, Icons.Outlined.AutoStories, "nav_tab_books"),
     NavDestination(3, "پروفایل", Icons.Rounded.Person, Icons.Outlined.Person, "nav_tab_profile"),
-    NavDestination(4, "انجمن", Icons.Rounded.Forum, Icons.Outlined.Forum, "nav_tab_chat")
+    NavDestination(4, "انجمن", Icons.Rounded.Forum, Icons.Outlined.Forum, "nav_tab_chat"),
+    NavDestination(5, "معلم AI", Icons.Rounded.AutoAwesome, Icons.Outlined.AutoAwesome, "nav_tab_ai_tutor")
 )
 
 @Composable
@@ -365,6 +376,7 @@ private fun AuthenticatedNouningoShell(
                                     onSendMessage = viewModel::sendCommunityMessage,
                                     onDeleteMessage = viewModel::deleteCommunityMessage
                                 )
+                                5 -> AiTutorScreen(userLevel = profile?.englishLevel ?: "A2")
                             }
                         }
                     }
